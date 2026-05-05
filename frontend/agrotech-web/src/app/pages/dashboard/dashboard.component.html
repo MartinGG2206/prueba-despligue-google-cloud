@@ -1,0 +1,81 @@
+<section class="page-section">
+  <div class="hero-banner">
+    <div>
+      <span class="eyebrow">Panel operativo</span>
+      <h2>Control agrícola y trazabilidad verificable</h2>
+      <p>Administra activos productivos, registra eventos de campo y valida la integridad de la cadena.</p>
+    </div>
+    <div class="hero-actions">
+      <a routerLink="/fincas" class="btn btn-primary">Gestionar fincas</a>
+      <a routerLink="/blockchain" class="btn btn-outline">Ver blockchain</a>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>Fincas</span>
+      <strong>{{ stats.fincas }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>Cultivos</span>
+      <strong>{{ stats.cultivos }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>Lotes</span>
+      <strong>{{ stats.lotes }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>Bloques</span>
+      <strong>{{ stats.bloques }}</strong>
+    </article>
+  </div>
+
+  <div class="content-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Estado de la cadena</h3>
+          <p>Resultado de la validación actual.</p>
+        </div>
+        <button type="button" class="btn btn-outline" (click)="loadDashboard()">Actualizar</button>
+      </div>
+
+      @if (loading) {
+        <p class="muted">Cargando métricas...</p>
+      } @else if (validation) {
+        <div class="chain-status" [class.valid]="validation.valid" [class.invalid]="!validation.valid">
+          <strong>{{ validation.valid ? 'Cadena válida' : 'Cadena comprometida' }}</strong>
+          <span>{{ validation.message }}</span>
+          <small>Total de bloques: {{ validation.totalBlocks }}</small>
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Actividad reciente</h3>
+          <p>Últimos bloques generados.</p>
+        </div>
+      </div>
+
+      <div class="list-stack">
+        @for (block of recentBlocks; track block.id) {
+          <div class="list-item">
+            <div>
+              <strong>Bloque #{{ block.indice }}</strong>
+              <p>Lote {{ block.loteId }} · Evento {{ block.eventoId }}</p>
+            </div>
+            <small>{{ block.timestamp | date: 'short' }}</small>
+          </div>
+        } @empty {
+          <p class="muted">Todavía no hay bloques registrados.</p>
+        }
+      </div>
+    </article>
+  </div>
+</section>

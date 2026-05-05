@@ -1,0 +1,39 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-copy">
+      <span class="eyebrow">Nuevo usuario</span>
+      <h2>Crea tu cuenta</h2>
+      <p>Accede al panel de gestión agrícola y registra la trazabilidad completa de cada lote.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+      <label>
+        <span>Nombre</span>
+        <input type="text" formControlName="name" placeholder="María Torres" />
+      </label>
+
+      <label>
+        <span>Correo</span>
+        <input type="email" formControlName="email" placeholder="maria@agrotech.com" />
+      </label>
+
+      <label>
+        <span>Contraseña</span>
+        <input type="password" formControlName="password" placeholder="Min. 6 caracteres" />
+      </label>
+
+      @if (errorMessage) {
+        <p class="form-error">{{ errorMessage }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Registrando...' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      <span>¿Ya tienes cuenta?</span>
+      <a routerLink="/login">Inicia sesión</a>
+    </footer>
+  </div>
+</section>

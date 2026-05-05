@@ -1,0 +1,101 @@
+<section class="page-section">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Servicio empresarial 2</span>
+      <h2>Trazabilidad de lote</h2>
+      <p>Registra eventos operativos y genera bloques enlazados automáticamente.</p>
+    </div>
+    <a routerLink="/blockchain" class="btn btn-outline">Validar blockchain</a>
+  </div>
+
+  @if (lote) {
+    <div class="hero-banner compact">
+      <div>
+        <h3>{{ lote.codigo }}</h3>
+        <p>{{ lote.cultivoNombre }} · {{ lote.fincaNombre }}</p>
+      </div>
+      <div class="meta-grid">
+        <div><span>Estado</span><strong>{{ lote.estado }}</strong></div>
+        <div><span>Área</span><strong>{{ lote.area }} ha</strong></div>
+      </div>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  <div class="crud-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Registrar evento</h3>
+          <p>Cada evento crea un bloque nuevo.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <label>
+          <span>Tipo de evento</span>
+          <input type="text" formControlName="tipoEvento" placeholder="Riego" />
+        </label>
+        <label>
+          <span>Responsable</span>
+          <input type="text" formControlName="responsable" placeholder="Laura Pérez" />
+        </label>
+        <label class="full-width">
+          <span>Descripción</span>
+          <textarea rows="4" formControlName="descripcion" placeholder="Se realizó riego por goteo y control de humedad."></textarea>
+        </label>
+        <label>
+          <span>Fecha del evento</span>
+          <input type="datetime-local" formControlName="fechaEvento" />
+        </label>
+
+        @if (successMessage) {
+          <p class="form-success">{{ successMessage }}</p>
+        }
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Registrar evento</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Historial</h3>
+          <p>{{ eventos.length }} eventos registrados</p>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p class="muted">Cargando historial...</p>
+      } @else {
+        <div class="timeline">
+          @for (evento of eventos; track evento.id) {
+            <article class="timeline-item">
+              <div class="timeline-mark"></div>
+              <div class="timeline-content">
+                <div class="timeline-head">
+                  <strong>{{ evento.tipoEvento }}</strong>
+                  <small>{{ evento.fechaEvento | date: 'medium' }}</small>
+                </div>
+                <p>{{ evento.descripcion }}</p>
+                <footer>
+                  <span>Responsable: {{ evento.responsable }}</span>
+                  @if (evento.bloqueIndice) {
+                    <span>Bloque #{{ evento.bloqueIndice }}</span>
+                  }
+                </footer>
+              </div>
+            </article>
+          } @empty {
+            <p class="muted">Este lote aún no tiene eventos.</p>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

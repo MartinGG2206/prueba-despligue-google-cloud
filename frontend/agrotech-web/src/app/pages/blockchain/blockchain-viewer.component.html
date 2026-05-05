@@ -1,0 +1,68 @@
+<section class="page-section">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Servicio empresarial 2</span>
+      <h2>Blockchain simulada</h2>
+      <p>Explora la cadena de bloques generada por los eventos de trazabilidad.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="loadData()">Validar cadena</button>
+  </div>
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  @if (validation) {
+    <div class="chain-banner" [class.valid]="validation.valid" [class.invalid]="!validation.valid">
+      <div>
+        <strong>{{ validation.valid ? 'Integridad confirmada' : 'Integridad comprometida' }}</strong>
+        <p>{{ validation.message }}</p>
+      </div>
+      <span>{{ validation.totalBlocks }} bloques</span>
+    </div>
+  }
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h3>Cadena completa</h3>
+        <p>{{ blocks.length }} bloques registrados</p>
+      </div>
+    </div>
+
+    @if (loading) {
+      <p class="muted">Cargando bloques...</p>
+    } @else {
+      <div class="chain-list">
+        @for (block of blocks; track block.id) {
+          <article class="chain-card">
+            <header>
+              <div>
+                <span class="chip">Bloque #{{ block.indice }}</span>
+                <small>{{ block.timestamp | date: 'medium' }}</small>
+              </div>
+              <div class="meta">
+                <span>Lote {{ block.loteId }}</span>
+                <span>Evento {{ block.eventoId }}</span>
+              </div>
+            </header>
+            <div class="hash-box">
+              <label>Hash actual</label>
+              <code>{{ block.hash }}</code>
+            </div>
+            <div class="hash-box secondary">
+              <label>Hash anterior</label>
+              <code>{{ block.previousHash }}</code>
+            </div>
+            <details>
+              <summary>Ver data</summary>
+              <pre>{{ block.data }}</pre>
+            </details>
+          </article>
+        } @empty {
+          <p class="muted">Todavía no existen bloques en la cadena.</p>
+        }
+      </div>
+    }
+  </article>
+</section>

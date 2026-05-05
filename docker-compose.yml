@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: agrotech-postgres
+    environment:
+      POSTGRES_DB: agrotechdb
+      POSTGRES_USER: agrotech
+      POSTGRES_PASSWORD: agrotech123
+    ports:
+      - "5432:5432"
+    volumes:
+      - agrotech_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrotech -d agrotechdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: agrotech-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/agrotechdb
+      DB_USERNAME: agrotech
+      DB_PASSWORD: agrotech123
+      JWT_SECRET: YWdyb3RlY2gtand0LXNlY3JldC1wYXJjaWFsLTIwMjYtYmxvY2tjaGFpbi1zZWd1cm8=
+      JWT_EXPIRATION_MS: 86400000
+      CORS_ALLOWED_ORIGINS: http://localhost:*,http://127.0.0.1:*,http://172.16.*:*,http://172.17.*:*,http://172.18.*:*,http://172.19.*:*,http://172.20.*:*,http://172.21.*:*,http://172.22.*:*,http://172.23.*:*,http://172.24.*:*,http://172.25.*:*,http://172.26.*:*,http://172.27.*:*,http://172.28.*:*,http://172.29.*:*,http://172.30.*:*,http://172.31.*:*,http://192.168.*:*
+      ADMIN_NAME: Administrador AgroTech
+      ADMIN_EMAIL: admin@agrotech.com
+      ADMIN_PASSWORD: Admin123*
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  agrotech_postgres_data:

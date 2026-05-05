@@ -1,0 +1,48 @@
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-copy">
+      <span class="eyebrow">Acceso seguro</span>
+      <h2>Inicia sesion en AgroTech</h2>
+      <p>Gestiona fincas, cultivos, lotes y eventos de trazabilidad desde una sola interfaz.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+      <label>
+        <span>Correo</span>
+        <input type="email" formControlName="email" placeholder="usuario@agrotech.com" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field-error">Ingresa un correo valido.</small>
+        }
+      </label>
+
+      <label>
+        <span>Contrasena</span>
+        <input type="password" formControlName="password" placeholder="********" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field-error">La contrasena debe tener minimo 6 caracteres.</small>
+        }
+      </label>
+
+      <div class="demo-box">
+        <div>
+          <strong>Acceso de prueba</strong>
+          <small>admin@agrotech.com / Admin123*</small>
+        </div>
+        <button type="button" class="btn btn-outline" (click)="useDemoCredentials()">Usar demo</button>
+      </div>
+
+      @if (errorMessage) {
+        <p class="form-error">{{ errorMessage }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      <span>No tienes cuenta?</span>
+      <a routerLink="/register">Registrate</a>
+    </footer>
+  </div>
+</section>

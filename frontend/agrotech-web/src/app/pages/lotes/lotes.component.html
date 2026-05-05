@@ -1,0 +1,113 @@
+<section class="page-section">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Servicio empresarial 1</span>
+      <h2>Gestión de lotes</h2>
+      <p>Define lotes productivos y abre su trazabilidad individual.</p>
+    </div>
+  </div>
+
+  <div class="crud-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>{{ editingId ? 'Editar lote' : 'Nuevo lote' }}</h3>
+          <p>Registra código, cultivo asociado y área.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <label>
+          <span>Código</span>
+          <input type="text" formControlName="codigo" placeholder="LT-001" />
+        </label>
+        <label>
+          <span>Cultivo</span>
+          <select formControlName="cultivoId">
+            <option [ngValue]="0">Selecciona un cultivo</option>
+            @for (cultivo of cultivos; track cultivo.id) {
+              <option [ngValue]="cultivo.id">{{ cultivo.nombre }} · {{ cultivo.fincaNombre }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Área (ha)</span>
+          <input type="number" formControlName="area" min="0.01" step="0.01" />
+        </label>
+        <label>
+          <span>Fecha de creación</span>
+          <input type="date" formControlName="fechaCreacion" />
+        </label>
+        <label>
+          <span>Estado</span>
+          <select formControlName="estado">
+            <option value="Disponible">Disponible</option>
+            <option value="En producción">En producción</option>
+            <option value="En cosecha">En cosecha</option>
+            <option value="Cerrado">Cerrado</option>
+          </select>
+        </label>
+
+        @if (errorMessage) {
+          <p class="form-error">{{ errorMessage }}</p>
+        }
+        @if (successMessage) {
+          <p class="form-success">{{ successMessage }}</p>
+        }
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">
+            {{ editingId ? 'Guardar cambios' : 'Crear lote' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="resetForm()">Limpiar</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Listado</h3>
+          <p>{{ lotes.length }} registros</p>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p class="muted">Cargando lotes...</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cultivo</th>
+                <th>Finca</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lote of lotes; track lote.id) {
+                <tr>
+                  <td>{{ lote.codigo }}</td>
+                  <td>{{ lote.cultivoNombre }}</td>
+                  <td>{{ lote.fincaNombre }}</td>
+                  <td>{{ lote.estado }}</td>
+                  <td class="table-actions">
+                    <a class="btn btn-outline" [routerLink]="['/trazabilidad', lote.id]">Trazabilidad</a>
+                    <button type="button" class="btn btn-outline" (click)="edit(lote)">Editar</button>
+                    <button type="button" class="btn btn-danger" (click)="remove(lote.id)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty-row">No hay lotes registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

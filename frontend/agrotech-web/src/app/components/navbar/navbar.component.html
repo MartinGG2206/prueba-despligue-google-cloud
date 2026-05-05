@@ -1,0 +1,27 @@
+@if (isVisible()) {
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-mark">AT</div>
+      <div>
+        <h1>AgroTech</h1>
+        <p>Trazabilidad de cultivos con blockchain simulada</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/fincas" routerLinkActive="active">Fincas</a>
+      <a routerLink="/cultivos" routerLinkActive="active">Cultivos</a>
+      <a routerLink="/lotes" routerLinkActive="active">Lotes</a>
+      <a routerLink="/blockchain" routerLinkActive="active">Blockchain</a>
+    </nav>
+
+    <div class="session-box">
+      <div>
+        <strong>{{ authService.currentUser()?.name }}</strong>
+        <span>{{ authService.currentUser()?.role }}</span>
+      </div>
+      <button type="button" class="btn btn-outline" (click)="logout()">Salir</button>
+    </div>
+  </header>
+}

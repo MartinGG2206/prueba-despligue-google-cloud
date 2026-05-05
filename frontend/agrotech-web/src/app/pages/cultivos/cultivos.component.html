@@ -1,0 +1,111 @@
+<section class="page-section">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Servicio empresarial 1</span>
+      <h2>Gestión de cultivos</h2>
+      <p>Asocia cada cultivo a su finca y controla su estado productivo.</p>
+    </div>
+  </div>
+
+  <div class="crud-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>{{ editingId ? 'Editar cultivo' : 'Nuevo cultivo' }}</h3>
+          <p>Registra información operativa del cultivo.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <label>
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" placeholder="Tomate Cherry" />
+        </label>
+        <label>
+          <span>Tipo</span>
+          <input type="text" formControlName="tipo" placeholder="Hortaliza" />
+        </label>
+        <label>
+          <span>Fecha de siembra</span>
+          <input type="date" formControlName="fechaSiembra" />
+        </label>
+        <label>
+          <span>Estado</span>
+          <select formControlName="estado">
+            <option value="Activo">Activo</option>
+            <option value="En crecimiento">En crecimiento</option>
+            <option value="Cosechado">Cosechado</option>
+          </select>
+        </label>
+        <label>
+          <span>Finca</span>
+          <select formControlName="fincaId">
+            <option [ngValue]="0">Selecciona una finca</option>
+            @for (finca of fincas; track finca.id) {
+              <option [ngValue]="finca.id">{{ finca.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        @if (errorMessage) {
+          <p class="form-error">{{ errorMessage }}</p>
+        }
+        @if (successMessage) {
+          <p class="form-success">{{ successMessage }}</p>
+        }
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">
+            {{ editingId ? 'Guardar cambios' : 'Crear cultivo' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="resetForm()">Limpiar</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Listado</h3>
+          <p>{{ cultivos.length }} registros</p>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p class="muted">Cargando cultivos...</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Finca</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cultivo of cultivos; track cultivo.id) {
+                <tr>
+                  <td>{{ cultivo.nombre }}</td>
+                  <td>{{ cultivo.tipo }}</td>
+                  <td>{{ cultivo.fincaNombre }}</td>
+                  <td>{{ cultivo.estado }}</td>
+                  <td class="table-actions">
+                    <button type="button" class="btn btn-outline" (click)="edit(cultivo)">Editar</button>
+                    <button type="button" class="btn btn-danger" (click)="remove(cultivo.id)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty-row">No hay cultivos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

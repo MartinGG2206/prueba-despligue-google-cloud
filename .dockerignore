@@ -1,0 +1,6 @@
+.git
+.idea
+frontend/agrotech-web/node_modules
+frontend/agrotech-web/dist
+backend/agrotech-api/target
+**/.DS_Store

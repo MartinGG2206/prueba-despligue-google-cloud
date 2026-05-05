@@ -1,0 +1,92 @@
+<section class="page-section">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Servicio empresarial 1</span>
+      <h2>Gestión de fincas</h2>
+      <p>Administra la base productiva y sus propietarios.</p>
+    </div>
+  </div>
+
+  <div class="crud-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>{{ editingId ? 'Editar finca' : 'Nueva finca' }}</h3>
+          <p>Completa la información principal.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+        <label>
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" placeholder="Finca El Mirador" />
+        </label>
+        <label>
+          <span>Ubicación</span>
+          <input type="text" formControlName="ubicacion" placeholder="Rionegro, Antioquia" />
+        </label>
+        <label>
+          <span>Propietario</span>
+          <input type="text" formControlName="propietario" placeholder="Carlos Mendoza" />
+        </label>
+
+        @if (errorMessage) {
+          <p class="form-error">{{ errorMessage }}</p>
+        }
+        @if (successMessage) {
+          <p class="form-success">{{ successMessage }}</p>
+        }
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">
+            {{ editingId ? 'Guardar cambios' : 'Crear finca' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="resetForm()">Limpiar</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Listado</h3>
+          <p>{{ fincas.length }} registros</p>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p class="muted">Cargando fincas...</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Ubicación</th>
+                <th>Propietario</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (finca of fincas; track finca.id) {
+                <tr>
+                  <td>{{ finca.nombre }}</td>
+                  <td>{{ finca.ubicacion }}</td>
+                  <td>{{ finca.propietario }}</td>
+                  <td class="table-actions">
+                    <button type="button" class="btn btn-outline" (click)="edit(finca)">Editar</button>
+                    <button type="button" class="btn btn-danger" (click)="remove(finca.id)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="empty-row">No hay fincas registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>
