@@ -1,6 +1,6 @@
 # AgroTech: Trazabilidad de Cultivos con Blockchain
 
-Proyecto fullstack para parcial práctico con backend en Spring Boot 3 + Java 21 + Maven y frontend en Angular 21.
+Proyecto fullstack para parcial practico con backend en Spring Boot 3 + Java 21 + Maven y frontend en Angular 21.
 
 ## Estructura
 
@@ -12,20 +12,21 @@ agrotech-trazabilidad-blockchain/
   frontend/
     agrotech-web/
   docker-compose.yml
+  Dockerfile
   README.md
 ```
 
 ## Funcionalidades
 
-- Autenticación JWT con login y registro.
+- Autenticacion JWT con login y registro.
 - CRUD completo de fincas.
 - CRUD completo de cultivos.
 - CRUD completo de lotes.
 - Registro de eventos de trazabilidad por lote.
-- Blockchain simulada con bloques encadenados y validación de integridad.
+- Blockchain simulada con bloques encadenados y validacion de integridad.
 - Swagger/OpenAPI habilitado.
 
-## Tecnologías
+## Tecnologias
 
 ### Backend
 
@@ -37,6 +38,7 @@ agrotech-trazabilidad-blockchain/
 - JWT (`jjwt`)
 - Spring Data JPA
 - PostgreSQL
+- Cloud SQL Java Connector para PostgreSQL
 - Lombok
 - Validation
 - springdoc OpenAPI / Swagger
@@ -52,12 +54,12 @@ agrotech-trazabilidad-blockchain/
 
 ## Requisitos previos
 
-- Docker Desktop encendido para levantar PostgreSQL y backend con Compose.
+- Docker Desktop para levantar PostgreSQL y backend con Compose.
 - Node.js `20.19+`, `22.12+` o `24+` para Angular 21.
-  - Angular 21 no funciona con Node 18.
-- Angular CLI 21 instalado globalmente o usar `npx @angular/cli@21`.
+- Angular CLI 21 instalado globalmente o `npx @angular/cli@21`.
+- Google Cloud SDK si vas a desplegar en Cloud Run.
 
-## Ejecución
+## Ejecucion local
 
 ### 1. Levantar backend y base de datos
 
@@ -70,10 +72,12 @@ docker compose up --build
 ```bash
 cd frontend/agrotech-web
 npm install
-ng serve
+npm start
 ```
 
-## URLs
+El frontend usa `proxy.conf.json`, asi que todas las llamadas a `/api` se redirigen al backend local en `http://localhost:8080`.
+
+## URLs locales
 
 - Backend: `http://localhost:8080`
 - Frontend: `http://localhost:4200`
@@ -82,12 +86,12 @@ ng serve
 
 ## Credenciales iniciales
 
-El backend crea un administrador automáticamente al iniciar:
+El backend crea un administrador automaticamente al iniciar:
 
 - Email: `admin@agrotech.com`
 - Password: `Admin123*`
 
-También puedes registrar usuarios normales desde `/register`.
+Tambien puedes registrar usuarios normales desde `/register`.
 
 ## Endpoints principales
 
@@ -96,7 +100,7 @@ También puedes registrar usuarios normales desde `/register`.
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 
-### Gestión de fincas
+### Gestion de fincas
 
 - `GET /api/fincas`
 - `GET /api/fincas/{id}`
@@ -104,7 +108,7 @@ También puedes registrar usuarios normales desde `/register`.
 - `PUT /api/fincas/{id}`
 - `DELETE /api/fincas/{id}`
 
-### Gestión de cultivos
+### Gestion de cultivos
 
 - `GET /api/cultivos`
 - `GET /api/cultivos/{id}`
@@ -112,7 +116,7 @@ También puedes registrar usuarios normales desde `/register`.
 - `PUT /api/cultivos/{id}`
 - `DELETE /api/cultivos/{id}`
 
-### Gestión de lotes
+### Gestion de lotes
 
 - `GET /api/lotes`
 - `GET /api/lotes/{id}`
@@ -141,7 +145,7 @@ Desde la pantalla `/register` crea un usuario, o ingresa con el admin sembrado.
 Ejemplo:
 
 - Nombre: `Finca El Mirador`
-- Ubicación: `Rionegro, Antioquia`
+- Ubicacion: `Rionegro, Antioquia`
 - Propietario: `Carlos Mendoza`
 
 ### 3. Crear un cultivo
@@ -158,10 +162,10 @@ Ejemplo:
 
 Ejemplo:
 
-- Código: `LT-001`
-- Área: `2.50`
-- Fecha de creación: `2026-05-01`
-- Estado: `En producción`
+- Codigo: `LT-001`
+- Area: `2.50`
+- Fecha de creacion: `2026-05-01`
+- Estado: `En produccion`
 - Cultivo: `Tomate Cherry`
 
 ### 5. Registrar un evento de trazabilidad
@@ -169,10 +173,10 @@ Ejemplo:
 En `/trazabilidad/:loteId` registra por ejemplo:
 
 - Tipo de evento: `Riego`
-- Responsable: `Laura Pérez`
-- Descripción: `Se realizó riego por goteo y control de humedad.`
+- Responsable: `Laura Perez`
+- Descripcion: `Se realizo riego por goteo y control de humedad.`
 
-Ese evento genera automáticamente un bloque nuevo.
+Ese evento genera automaticamente un bloque nuevo.
 
 ### 6. Validar blockchain
 
@@ -182,21 +186,109 @@ En `/blockchain` presiona `Validar cadena` o consulta:
 GET http://localhost:8080/api/blockchain/validar
 ```
 
-La respuesta debe indicar que la cadena es válida mientras no exista manipulación de bloques.
+La respuesta debe indicar que la cadena es valida mientras no exista manipulacion de bloques.
+
+## Despliegue en Google Cloud Run
+
+El proyecto queda preparado para desplegarse como un solo servicio de Cloud Run:
+
+- Angular se compila dentro del contenedor.
+- Spring Boot sirve el frontend y la API bajo el mismo dominio.
+- El contenedor escucha el puerto que Cloud Run inyecta en `PORT`.
+- Si defines `CLOUD_SQL_INSTANCE`, el backend usa el conector Java de Cloud SQL para PostgreSQL.
+
+### 1. Crear Artifact Registry
+
+```bash
+gcloud artifacts repositories create agrotech \
+  --repository-format=docker \
+  --location=REGION
+```
+
+### 2. Crear Cloud SQL for PostgreSQL
+
+Crea una instancia y una base de datos, por ejemplo:
+
+- Instancia: `agrotech-postgres`
+- Base de datos: `agrotechdb`
+- Usuario: `agrotech`
+
+Obtén el `INSTANCE_CONNECTION_NAME` con formato:
+
+```text
+PROJECT_ID:REGION:INSTANCE_NAME
+```
+
+### 3. Construir la imagen
+
+```bash
+gcloud builds submit --tag REGION-docker.pkg.dev/PROJECT_ID/agrotech/agrotech-app
+```
+
+### 4. Desplegar en Cloud Run
+
+En Windows PowerShell:
+
+```powershell
+gcloud run deploy agrotech-app `
+  --image REGION-docker.pkg.dev/PROJECT_ID/agrotech/agrotech-app `
+  --region REGION `
+  --platform managed `
+  --allow-unauthenticated `
+  --add-cloudsql-instances PROJECT_ID:REGION:agrotech-postgres `
+  --set-env-vars DB_USERNAME=agrotech,DB_PASSWORD=TU_PASSWORD,DB_NAME=agrotechdb,CLOUD_SQL_INSTANCE=PROJECT_ID:REGION:agrotech-postgres,CLOUD_SQL_UNIX_SOCKET_PATH=/cloudsql/PROJECT_ID:REGION:agrotech-postgres,JWT_SECRET=TU_SECRET_LARGO_Y_SEGURO,ADMIN_NAME=Administrador AgroTech,ADMIN_EMAIL=admin@agrotech.com,ADMIN_PASSWORD=Admin123*
+```
+
+### 5. Permisos requeridos
+
+La cuenta de servicio usada por Cloud Run debe tener al menos:
+
+- `roles/cloudsql.client`
+
+### 6. Variables relevantes
+
+- `PORT`
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `DB_NAME`
+- `CLOUD_SQL_INSTANCE`
+- `CLOUD_SQL_UNIX_SOCKET_PATH`
+- `CLOUD_SQL_IP_TYPES`
+- `DB_POOL_MAX_SIZE`
+- `DB_CONNECTION_TIMEOUT_MS`
+- `JWT_SECRET`
+- `JWT_EXPIRATION_MS`
+- `ADMIN_NAME`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+
+### 7. Recomendaciones para produccion
+
+- Mover `DB_PASSWORD`, `JWT_SECRET` y `ADMIN_PASSWORD` a Secret Manager.
+- Mantener Cloud Run y Cloud SQL en la misma region.
+- Ajustar `DB_POOL_MAX_SIZE` si aumentas la concurrencia o el maximo de instancias.
+- Usar una password distinta para el admin sembrado o desactivar ese seeding en produccion.
 
 ## Validaciones realizadas
 
-- Backend validado con:
+- Backend:
 
 ```bash
 cd backend/agrotech-api
 ./mvnw test
 ```
 
-- Frontend validado con build de Angular 21 sobre Node 24.
+- Frontend:
+
+```bash
+cd frontend/agrotech-web
+npm run build
+```
 
 ## Notas
 
-- El frontend consume el backend en `http://localhost:8080/api`.
+- El frontend consume la API por ruta relativa: `/api`.
+- En desarrollo, Angular reenvia `/api` al backend local con `proxy.conf.json`.
 - El backend usa variables de entorno para base de datos, JWT y CORS.
 - La blockchain es simulada: cada evento crea un bloque con `indice`, `timestamp`, `data`, `previousHash` y `hash` SHA-256.

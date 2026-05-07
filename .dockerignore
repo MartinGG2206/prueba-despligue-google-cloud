@@ -1,6 +1,8 @@
 .git
 .idea
+frontend/agrotech-web/.angular
 frontend/agrotech-web/node_modules
 frontend/agrotech-web/dist
+frontend/agrotech-web/*.log
 backend/agrotech-api/target
 **/.DS_Store
